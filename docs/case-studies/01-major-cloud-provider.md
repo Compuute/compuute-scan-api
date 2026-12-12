@@ -71,7 +71,7 @@ This is the standard four-bucket triage we run on every batch — the disclaimer
 - 17 confirmed real findings in a heavily-reviewed open-source repo from a top-tier vendor suggests **other MCP servers are probably worse**. Most haven't been triaged at all.
 - Time from "click run scan" to "have a triage queue" was under 30 minutes. Manual triage of the 43 critical findings took one senior security engineer about 4 hours.
 
-## How this engagement was priced
+## Pricing for comparable work
 
 This particular scan ran inside Compuute's monthly batch (no engagement fee). A vendor who commissions the same depth of work on their own repository should expect $5,000–$15,000 depending on size and complexity — see [the audit pricing](https://compuute.se/pricing).
 

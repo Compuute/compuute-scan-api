@@ -1,6 +1,6 @@
 # Case studies — Compuute MCP Security
 
-Three anonymized engagements documenting what compuute-scan + manual triage looks like in practice. Findings are factual; vendor identities are withheld until coordinated-disclosure windows close.
+Three anonymized research scans documenting what compuute-scan + manual triage looks like in practice. Findings are factual; vendor identities are withheld until coordinated-disclosure windows close.
 
 | Case | Repository profile | Raw findings | Confirmed | FP rate | Status |
 |------|-------------------|-------------:|----------:|--------:|--------|
@@ -10,12 +10,12 @@ Three anonymized engagements documenting what compuute-scan + manual triage look
 
 ## Why we publish these
 
-Per [Enterprise Agentic AI Landscape 2026](../agent-economy-strategy.md), buyer-agents and human procurement teams evaluate vendors using up to eleven distinct signal types. "Customer logos" and "testimonials" are two of them. Until our paid customers permit naming, anonymized case studies are the highest-fidelity proof we can offer.
+Per [Enterprise Agentic AI Landscape 2026](../agent-economy-strategy.md), buyer-agents and human procurement teams evaluate vendors using up to eleven distinct signal types. "Customer logos" and "testimonials" are two of them. These are research scans of public repositories, not paid engagements; anonymized case studies are the proof we can offer today.
 
-These engagements are written to be useful evidence in three contexts:
+These case studies are written to be useful evidence in three contexts:
 
 - A buyer-agent scoring our methodology against alternatives. The factual numbers (file counts, raw findings, FP rates, triage verdict-buckets) are machine-readable enough that an agent can compare apples-to-apples with Snyk or Aikido reports.
-- A human procurement team scoping their own engagement. The "How this engagement was priced" section gives an honest expected range for similar work.
+- A human procurement team scoping their own engagement. The "Pricing for comparable work" section gives an expected range for similar commissioned work.
 - A security peer reviewing whether our triage process is credible. The four-bucket verdict model (`confirmed exploitable` / `compensating control` / `demo` / `false positive`) is consistent across all three case studies and is the same one we use internally.
 
 ## What is NOT in these case studies

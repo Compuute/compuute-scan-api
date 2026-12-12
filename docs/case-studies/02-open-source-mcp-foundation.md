@@ -70,7 +70,7 @@ Same four-bucket model as Case Study #1. Of the 138 raw findings:
 - The value of a real audit is in **separating the 13 from the 138**, not in producing one of those numbers in isolation.
 - If you're forking this repo or one of its derivatives as the base for your own MCP server, run the scan first.
 
-## How this engagement was priced
+## Pricing for comparable work
 
 Initial scan was free (part of methodology validation). Triage and report would price at \$5,000–\$10,000 for a repository this size in a commercial engagement.
 

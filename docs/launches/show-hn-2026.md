@@ -22,7 +22,7 @@
 
 In May 2026 I ran a static scan across 19 publicly-available MCP (Model Context Protocol) servers from production vendors — Microsoft Azure DevOps MCP, Cloudflare MCP, the modelcontextprotocol/servers reference repo, several VC-backed agent-runtimes, etc. The scanner produced 3,486 raw findings. After manual triage, about 350 were confirmed exploitable under the Ox Security threat model. Roughly 90% of raw output is false positives — explicitly published per-rule on the project README.
 
-The scanner itself is open-source MIT and built on Node.js built-ins only (zero deps). It runs `npx compuute-scan ./your-mcp-server` and produces a JSON or Markdown report. 37 rules across TS/JS, Python, Go, Rust, C#, Java, Kotlin — every language with an official MCP SDK.
+The scanner itself is open-source MIT and built on Node.js built-ins only (zero deps). It runs `node compuute-scan.js ./your-mcp-server` (npm package not yet published) and produces a JSON or Markdown report. 37 rules across TS/JS, Python, Go, Rust, C#, Java, Kotlin — every language with an official MCP SDK.
 
 What I think is interesting and probably wrong:
 

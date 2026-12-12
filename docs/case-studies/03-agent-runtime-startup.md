@@ -32,7 +32,7 @@ The newly-published rule fired three times in this codebase. Per the published [
 
 | Hit | Location | Verdict |
 |----:|:---------|:--------|
-| 1 | `libs/cuabot/src/client.ts:234` — `spawn('npx', spawnArgs, …)` where `spawnArgs` includes a value derived from an external setter call | **Confirmed exploitable** under the Ox threat model. Filed with vendor as pre-disclosure draft (see `COMPUUTE-2026-001`). |
+| 1 | `libs/cuabot/src/client.ts:234` — `spawn('npx', spawnArgs, …)` where `spawnArgs` includes a value derived from an external setter call | **Likely exploitable** under the Ox threat model, pending confirmation that `currentSessionName` is reachable from MCP input (see `COMPUUTE-2026-001`). |
 | 2 | `scripts/docs-generators/generate-versioned-docs.ts:434` — `spawnSync('npx', ['tsx', tsGenScript, `--sdk=${config.name}`])` | Build-time pattern match. The `config.name` value resolves to internal constants; not attacker-reachable in the threat model. **False positive at runtime, true positive at the syntactic level.** |
 | 3 | `scripts/docs-generators/runner.ts:177` — `spawnSync('npx', ['tsx', generatorPath, ...args])` | Same class as #2. Build-time scripting, not runtime surface. **False positive at runtime.** |
 
@@ -62,9 +62,9 @@ The high test-surface contribution (167) is unusual; most production MCP servers
 
 - The L1-038 triage (1 real / 2 syntactic) is **why we don't sell scanner output as "vulnerabilities" — we sell scanner output plus triage as "audits."**
 - A 698-finding raw count in a 754-file repo would be terrifying without the triage process. The 71 confirmed findings are tractable to address; the 627 noise is what we filter out for the customer.
-- This is also the case study that demonstrates our **threat-intel response cadence**: Ox published the npx-injection vector in early May 2026; compuute-scan v0.6.1 shipped L1-038 within seven days; the rule then surfaced a real finding in the very next batch.
+- This is also the case study that demonstrates our **threat-intel response cadence**: Ox published the npx-injection vector on 2026-04-15; compuute-scan v0.6.1 shipped L1-038 on 2026-05-22; the rule then surfaced a real finding in the very next batch.
 
-## How this engagement was priced
+## Pricing for comparable work
 
 The scan and triage above ran at zero cost as part of the batch validation. A vendor commissioning this depth of work on a comparable monorepo (~750 files, multiple language ecosystems) should expect $10,000–$15,000 — see [the audit pricing](https://compuute.se/pricing).
 
