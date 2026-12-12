@@ -10,6 +10,18 @@ permissions:
   contents: read
 
 jobs:
+  disclosure-gate:
+    name: no pre-disclosure material in public docs
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Block DO NOT DISTRIBUTE / PRE-DISCLOSURE markers
+        run: |
+          if grep -rInE "DO NOT DISTRIBUTE|PRE-DISCLOSURE" --include='*.md' . ; then
+            echo "::error::Pre-disclosure material must not be committed to this public repo."
+            exit 1
+          fi
+
   test:
     name: pytest / ruff / bandit
     runs-on: ubuntu-latest
