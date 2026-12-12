@@ -6,7 +6,7 @@ For someone reading this in 6 months trying to understand why decisions were mad
 
 **Compuute AB — independent Swedish boutique security consultancy specialising in AI agent / MCP server / procurement-risk audits.**
 
-Per Gartner 2026 Hype Cycle for Agentic AI: *"governance, security and cost-focused profiles emerging alongside core agentic AI technologies"* and *"boutique consultancies capture significant value by bundling governance audits with domain expertise"*. We sit precisely in that bundle.
+Our working thesis: boutique consultancies win by bundling governance audits with domain expertise. We sit in that bundle. (An analyst citation for this thesis was removed until it can be linked to its source.)
 
 Three product surfaces, one position:
 
@@ -14,7 +14,7 @@ Three product surfaces, one position:
 - **L2–L4 MCP Security Audits** — manual review of customer MCP deployments. $5K–$30K SoW.
 - **AI Procurement Risk Audit** (added 2026-05-25, see issue #24) — Layer-1 / Layer-2 / Layer-3 vendor due-diligence for organizations buying enterprise AI capacity. $5K–$15K SoW. Aligned to McKinsey 2026 finding (42% of enterprises have AI workflow optimization as top priority) + State of FinOps 2026 (98% of teams manage AI spend) + Gartner boutique-consultancy opportunity above.
 
-Sold to **operators choosing, shipping, or buying MCP/AI capacity** (humans), not to autonomous agents directly. Differentiation is **threat-intel response cadence** (compuute-scan rule L1-038 added within one week of the Ox Security publication) and **honest three-layer framing** (factual / negotiation / operational — see `docs/audits/ai-procurement-risk-audit.md`), not feature count.
+Sold to **operators choosing, shipping, or buying MCP/AI capacity** (humans), not to autonomous agents directly. Differentiation is **threat-intel response cadence** (compuute-scan rule L1-038 shipped on 2026-05-22, about five weeks after the [Ox Security publication](https://www.ox.security/blog/the-mother-of-all-ai-supply-chains-critical-systemic-vulnerability-at-the-core-of-the-mcp) on 2026-04-15) and **honest three-layer framing** (factual / negotiation / operational — see `docs/audits/ai-procurement-risk-audit.md`), not feature count.
 
 What we are NOT:
 
@@ -26,7 +26,7 @@ What we are NOT:
 
 | Tier | Audience | Distribution | Price | Status |
 |------|----------|-------------|-------|--------|
-| Free | Indie devs, agent builders | `npx compuute-scan ./repo` (open-source CLI) | $0 | Live |
+| Free | Indie devs, agent builders | open-source CLI, run from source (npm package not yet published) | $0 | Live (source only) |
 | **Per-scan API** | Agents discovering via Agentic.market | `/v1/scan/pay` with x402 | $0.10 USDC | Live (X402_WALLET_ADDRESS set 2026-05-23) |
 | **MCP Security Audit (L2–L4)** | Enterprises shipping MCP to production | `compuute.se/audit` discovery call → SoW | $5K–$30K | Existing offering |
 | **AI Procurement Risk Audit** | Procurement/CTO/CISO buying enterprise AI capacity | `compuute.se/audit` discovery call → SoW + delivered report structured by Layer 1/2/3 | $5K–$15K | Added 2026-05-25 — see issue #24 + `docs/audits/ai-procurement-risk-audit.md` |
@@ -35,8 +35,8 @@ The per-scan API is the **entry funnel** for the audit business. An agent that g
 
 ## Why x402 + Agentic.market matters
 
-- 480K active agents on x402 (Q1 2026 data).
-- $50M+ cumulative volume.
+- Base reported roughly 165M settled x402 transactions involving more than 480,000 agents ([Base, via crypto.news](https://crypto.news/coinbases-x402-has-processed-over-100-million-transactions-on-base/)).
+- Caveat: [TRM Labs](https://www.trmlabs.com/trm-tech-blog/whos-actually-paying-measuring-ai-agent-payments-onchain) finds most x402 volume is not agentic, with agent-moved volume around USD 5,000–11,000 a month in 2026. Treat headline counts as an upper bound.
 - Agentic.market is the discovery surface; auto-indexes endpoints once first x402 payment is processed.
 - We need to BE on Agentic.market because that's where agents shop — not because the per-scan revenue itself is meaningful (it's $0.10 micropayments; the real revenue is upstream).
 
@@ -134,8 +134,8 @@ What's **NOT a moat**:
 | 2026-05-23 | GitHub-only, no GitLab/Bitbucket | 70%+ of MCP servers are on GitHub; testing surface multiplier not justified |
 | 2026-05-23 | Vendored compuute-scan in Docker via build-arg | Reproducible builds; no network at scan time |
 | 2026-05-23 | Single Railway region, no DB | Stateless service; horizontal scaling later if needed |
-| 2026-05-25 | Added AI Procurement Risk Audit ($5–15K) as service line; composted tokenwatch CLI to IDEAS.md | Gartner 2026 Hype Cycle: boutiques win by *"bundling governance audits with domain expertise"*. McKinsey 2026: 42% of enterprises prioritize AI workflow optimization. Lio's $30M Series A from a16z (March 2026) confirms procurement-AI demand. Building as service line (6h) instead of CLI (30h) avoids competing with funded incumbents (Helicone, Langfuse, Lio) on commoditized software and stays in boutique-consultancy sweet spot. See issue #24 (build) and #25 (composted CLI) |
-| 2026-05-25 | Position broadened: "MCP security" → "AI agent / MCP / procurement security" | Per Gartner direct recommendation for boutiques to bundle governance + domain expertise. Not drift — deepening into the analyst-named opportunity |
+| 2026-05-25 | Added AI Procurement Risk Audit ($5–15K) as service line; composted tokenwatch CLI to IDEAS.md | Working thesis that boutiques win by bundling governance audits with domain expertise (analyst citation unverified). McKinsey 2026: 42% of enterprises prioritize AI workflow optimization. Lio's $30M Series A from a16z (March 2026) confirms procurement-AI demand. Building as service line (6h) instead of CLI (30h) avoids competing with funded incumbents (Helicone, Langfuse, Lio) on commoditized software and stays in boutique-consultancy sweet spot. See issue #24 (build) and #25 (composted CLI) |
+| 2026-05-25 | Position broadened: "MCP security" → "AI agent / MCP / procurement security" | Working thesis: boutiques bundle governance + domain expertise (analyst citation unverified). Not drift — deepening into the analyst-named opportunity |
 | 2026-05-25 | Adopted **two-track agent-economy strategy** with 30-day pivot trigger | a16z verified data: KYA + trust-signals are the bottleneck, not seller capacity. See [agent-economy-strategy.md](agent-economy-strategy.md) for full data + acceptance criteria. Pivot cutoff 2026-06-24 if none of (≥50 GitHub stars / ≥5 discovery calls / ≥1 paid LOI). |
 | 2026-05-25 | Explicit DO-NOT-BUILD list: selling agent, second product, P0/P1 polish | a16z says counterparty AIs flag asymmetries to human review — selling agent is wrong-diagnosis. Second product = repeat builder-push pattern. P0/P1 polish = false productivity. Documented in agent-economy-strategy.md §4. |
 | 2026-05-25 | Sprint P2.5 build-order: #27 pricing → #28 case studies → #29 prospect-agent → #30 LangChain → #31 Show HN → #32 SOC 2 readiness | Each item enables the next; sequence prevents wasted distribution before trust signals are live. ~22h focused over 3-5 days. |

@@ -32,7 +32,7 @@ This separation is the intellectual asset. **It applies to the manual audit deli
 | Commoditized space | Helicone, Langfuse, LangSmith, Portkey, TrueFoundry, OpenRouter — all ship Layer 1 today |
 | Funded incumbent | Lio raised $30M Series A from a16z in March 2026 specifically for AI-procurement automation |
 | Zero demand signal from us | 0 stars on existing repos, 0 conversations, 0 paid pilots on compuute-scan-api |
-| Position mismatch as CLI | We are a boutique consultancy per Compuute AB's lock; Gartner 2026 says boutiques win by *"bundling governance audits with domain expertise"*, NOT by building tools that compete with funded SaaS |
+| Position mismatch as CLI | We are a boutique consultancy per Compuute AB's lock; our working thesis is that boutiques win by bundling governance audits with domain expertise, NOT by building tools that compete with funded SaaS |
 | Opportunity cost | 25-30h focused work that would otherwise produce ~50 cold DMs + 3 case studies |
 
 **Where the idea lives now:**

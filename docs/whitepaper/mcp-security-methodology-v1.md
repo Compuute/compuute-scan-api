@@ -232,7 +232,7 @@ We are not Snyk. We are not Aikido. We are not Socket. We do not compete on:
 - Mature SBOM tooling (Snyk: enterprise SBOM with attestation; us: CycloneDX 1.5 via cyclonedx-bom)
 - Enterprise procurement support (Snyk: SOC 2 Type II, ISO 27001; us: working toward Type I)
 
-We compete on **MCP-specific rule depth** and **threat-intel response cadence**. The first one was demonstrated with L1-038 (rule added within one week of the Ox Security publication). The second is the audit pipeline at compuute.se/audit.
+We compete on **MCP-specific rule depth** and **threat-intel response cadence**. The first one was demonstrated with L1-038 (rule shipped 2026-05-22, about five weeks after the Ox Security publication on 2026-04-15). The second is the audit pipeline at compuute.se/audit.
 
 ---
 
