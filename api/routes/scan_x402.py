@@ -13,13 +13,13 @@ from fastapi.responses import JSONResponse
 from x402.http.utils import encode_payment_response_header
 
 from api.serializers.scan_serializer import ScanRequest, ScanResponse
-from api.services.scan import ScanError, scan_repo
 from api.services.payment_guard import (
     REQUIRE_SHARED_STORE,
     check_validity_window,
 )
 from api.services.payment_guard import claim as claim_payment
 from api.services.payment_guard import release as release_payment
+from api.services.scan import ScanError, scan_repo
 from api.services.x402_service import (
     PRICE_PER_SCAN_USD,
     create_payment_required_response,

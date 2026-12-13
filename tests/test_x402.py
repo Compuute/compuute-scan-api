@@ -9,10 +9,9 @@ caught it; these do.
 """
 from __future__ import annotations
 
+import itertools
 import json
 from unittest.mock import patch
-
-import itertools
 
 import httpx
 import pytest
