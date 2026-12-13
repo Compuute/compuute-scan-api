@@ -108,10 +108,70 @@ BASE_NETWORK = NETWORK
 # The CDP facilitator serves both Base mainnet and Base Sepolia.
 # https://x402.org/facilitator is Base Sepolia only.
 DEFAULT_FACILITATOR_URL = "https://api.cdp.coinbase.com/platform/v2/x402"
-FACILITATOR_URL = os.environ.get("X402_FACILITATOR_URL", DEFAULT_FACILITATOR_URL)
+
+# The facilitator is the only party that tells this service whether a payment
+# verified and settled. Anyone who can set its URL can answer "valid" for
+# payments that never happened, and the loss is silent — the service believes
+# it was paid. So the env var selects from an allowlist rather than supplying
+# an arbitrary origin, and an unknown value fails back to the default at
+# startup instead of at request time.
+FACILITATOR_ALLOWLIST = frozenset(
+    {
+        DEFAULT_FACILITATOR_URL,
+        # Base Sepolia only — usable for testnet rehearsal, never for mainnet.
+        "https://x402.org/facilitator",
+    }
+)
+
+
+def _resolve_facilitator_url() -> str:
+    requested = os.environ.get("X402_FACILITATOR_URL", "").strip()
+    if not requested:
+        return DEFAULT_FACILITATOR_URL
+    if requested not in FACILITATOR_ALLOWLIST:
+        logger.error(
+            "x402_facilitator_not_allowlisted",
+            requested=requested,
+            allowed=sorted(FACILITATOR_ALLOWLIST),
+            action="falling back to the CDP facilitator",
+        )
+        return DEFAULT_FACILITATOR_URL
+    if not requested.startswith("https://"):
+        logger.error("x402_facilitator_not_https", requested=requested)
+        return DEFAULT_FACILITATOR_URL
+    return requested
+
+
+FACILITATOR_URL = _resolve_facilitator_url()
 
 # Price per scan in USD (fixed). USDC has 6 decimals.
-PRICE_PER_SCAN_USD = float(os.environ.get("X402_PRICE_USD", "0.10"))
+# Bounded on both sides: a typo in X402_PRICE_USD must not quote agents a
+# price that is either free or ruinous, and the quote is the one number in
+# this service that moves real money.
+MIN_PRICE_USD = 0.01
+MAX_PRICE_USD = 10.00
+
+
+def _resolve_price() -> float:
+    raw = os.environ.get("X402_PRICE_USD", "0.10")
+    try:
+        price = float(raw)
+    except ValueError:
+        logger.error("x402_price_unparseable", requested=raw, action="using 0.10")
+        return 0.10
+    if not MIN_PRICE_USD <= price <= MAX_PRICE_USD:
+        logger.error(
+            "x402_price_out_of_bounds",
+            requested=price,
+            minimum=MIN_PRICE_USD,
+            maximum=MAX_PRICE_USD,
+            action="using 0.10",
+        )
+        return 0.10
+    return price
+
+
+PRICE_PER_SCAN_USD = _resolve_price()
 WALLET_ADDRESS = os.environ.get("X402_WALLET_ADDRESS", "")
 
 RESOURCE_URL = "https://scan.compuute.se/v1/scan/pay"
@@ -154,11 +214,16 @@ def get_facilitator_client() -> HTTPFacilitatorClient:
 def build_payment_requirements(price_usd: float | None = None) -> PaymentRequirements:
     """Build x402 v2 payment requirements for one scan."""
     price = price_usd if price_usd is not None else PRICE_PER_SCAN_USD
+    # Atomic units are integers. round() rather than int() because
+    # int(0.29 * 1_000_000) is 289999 on binary floats — a quote one atomic
+    # unit short of the intended price, which the payer's signature then
+    # locks in.
+    atomic = round(price * 1_000_000)
     return PaymentRequirements(
         scheme="exact",
         network=NETWORK,
         asset=USDC_ADDRESS,
-        amount=str(int(price * 1_000_000)),  # USDC has 6 decimals
+        amount=str(atomic),  # USDC has 6 decimals
         pay_to=WALLET_ADDRESS,
         max_timeout_seconds=300,
         extra=dict(USDC_EIP712),

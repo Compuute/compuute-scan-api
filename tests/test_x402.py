@@ -9,6 +9,7 @@ caught it; these do.
 """
 from __future__ import annotations
 
+import itertools
 import json
 from unittest.mock import patch
 
@@ -40,13 +41,26 @@ def _client() -> AsyncClient:
     return AsyncClient(transport=ASGITransport(app=app), base_url="http://test")
 
 
-def _payment_header() -> str:
-    """A structurally valid v2 PaymentPayload, base64-encoded like a client would."""
+_nonce_counter = itertools.count(1)
+
+
+def _payment_header(nonce: str | None = None) -> str:
+    """A structurally valid v2 PaymentPayload, base64-encoded like a client would.
+
+    Each call signs a fresh nonce, as a real client does. Pass an explicit
+    nonce to reuse one deliberately — that is what the replay test does.
+    """
     from api.services import x402_service
 
     payload = PaymentPayload(
         x402_version=2,
-        payload={"signature": "0xsig", "authorization": {"from": "0xPayer"}},
+        payload={
+            "signature": "0xsig",
+            "authorization": {
+                "from": "0xPayer",
+                "nonce": nonce or f"0x{next(_nonce_counter):064x}",
+            },
+        },
         accepted=x402_service.build_payment_requirements(),
     )
     return encode_payment_signature_header(payload)
@@ -312,3 +326,180 @@ async def test_x402_discovery_probe_still_503_when_unconfigured():
         async with _client() as client:
             resp = await client.post("/v1/scan/pay")
     assert resp.status_code == 503
+
+
+# ─────────────────────────────────────────────
+# Replay, settlement ordering and validity window
+# ─────────────────────────────────────────────
+
+
+def _failing_settle_mock(captured: list[httpx.Request]) -> HTTPFacilitatorClient:
+    """Facilitator that verifies fine but rejects settlement."""
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        captured.append(request)
+        if request.url.path.endswith("/verify"):
+            return httpx.Response(200, json={"isValid": True, "payer": "0xPayer"})
+        if request.url.path.endswith("/settle"):
+            return httpx.Response(
+                200,
+                json={"success": False, "errorReason": "insufficient_funds", "payer": "0xPayer"},
+            )
+        return httpx.Response(404)
+
+    return HTTPFacilitatorClient(
+        FacilitatorConfig(
+            url="https://facilitator.test/x402",
+            http_client=httpx.AsyncClient(transport=httpx.MockTransport(handler)),
+        )
+    )
+
+
+@pytest.mark.asyncio
+async def test_x402_same_payment_cannot_be_replayed():
+    """One signed payment buys exactly one scan — arXiv 2605.11781 Attack II."""
+    captured: list[httpx.Request] = []
+    header = _payment_header(nonce="0x" + "ab" * 32)
+    with patch("api.routes.scan_x402.is_x402_configured", return_value=True), \
+         patch("api.services.x402_service.WALLET_ADDRESS", WALLET), \
+         patch("api.services.x402_service._facilitator_client", _facilitator_mock(captured)), \
+         patch("api.routes.scan_x402.scan_repo", return_value=FAKE_RESULT):
+        async with _client() as client:
+            first = await client.post(
+                "/v1/scan/pay",
+                json={"repo_url": "https://github.com/example/repo"},
+                headers={"X-Payment": header},
+            )
+            second = await client.post(
+                "/v1/scan/pay",
+                json={"repo_url": "https://github.com/example/repo"},
+                headers={"X-Payment": header},
+            )
+    assert first.status_code == 200
+    assert second.status_code == 402
+    assert second.json()["code"] == "x402_payment_replayed"
+    # The replay never reached settlement.
+    assert len([r for r in captured if r.url.path.endswith("/settle")]) == 1
+
+
+@pytest.mark.asyncio
+async def test_x402_failed_settlement_serves_nothing():
+    """Settlement must gate the resource: no scan, no 200, claim released."""
+    captured: list[httpx.Request] = []
+    scanned: list[str] = []
+
+    def _record_scan(url: str):
+        scanned.append(url)
+        return FAKE_RESULT
+
+    with patch("api.routes.scan_x402.is_x402_configured", return_value=True), \
+         patch("api.services.x402_service.WALLET_ADDRESS", WALLET), \
+         patch("api.services.x402_service._facilitator_client", _failing_settle_mock(captured)), \
+         patch("api.routes.scan_x402.scan_repo", side_effect=_record_scan):
+        async with _client() as client:
+            resp = await client.post(
+                "/v1/scan/pay",
+                json={"repo_url": "https://github.com/example/repo"},
+                headers={"X-Payment": _payment_header()},
+            )
+    assert resp.status_code == 402
+    assert resp.json()["code"] == "x402_settlement_failed"
+    # The revert-grant check: the work must not have happened.
+    assert scanned == []
+
+
+@pytest.mark.asyncio
+async def test_x402_claim_released_so_payer_can_retry():
+    """A payment that failed to settle is not burned — the payer may retry it."""
+    header = _payment_header(nonce="0x" + "cd" * 32)
+    with patch("api.routes.scan_x402.is_x402_configured", return_value=True), \
+         patch("api.services.x402_service.WALLET_ADDRESS", WALLET), \
+         patch("api.services.x402_service._facilitator_client", _failing_settle_mock([])), \
+         patch("api.routes.scan_x402.scan_repo", return_value=FAKE_RESULT):
+        async with _client() as client:
+            first = await client.post(
+                "/v1/scan/pay",
+                json={"repo_url": "https://github.com/example/repo"},
+                headers={"X-Payment": header},
+            )
+    assert first.json()["code"] == "x402_settlement_failed"
+
+    with patch("api.routes.scan_x402.is_x402_configured", return_value=True), \
+         patch("api.services.x402_service.WALLET_ADDRESS", WALLET), \
+         patch("api.services.x402_service._facilitator_client", _facilitator_mock([])), \
+         patch("api.routes.scan_x402.scan_repo", return_value=FAKE_RESULT):
+        async with _client() as client:
+            retry = await client.post(
+                "/v1/scan/pay",
+                json={"repo_url": "https://github.com/example/repo"},
+                headers={"X-Payment": header},
+            )
+    assert retry.status_code == 200, "a released claim must let the same payment through"
+
+
+@pytest.mark.asyncio
+async def test_x402_expired_authorization_rejected_before_facilitator():
+    """validBefore in the past → 402 without spending a facilitator round-trip."""
+    from x402.http.utils import encode_payment_signature_header as _enc
+
+    from api.services import x402_service
+
+    captured: list[httpx.Request] = []
+    expired = PaymentPayload(
+        x402_version=2,
+        payload={
+            "signature": "0xsig",
+            "authorization": {
+                "from": "0xPayer",
+                "nonce": "0x" + "ef" * 32,
+                "validBefore": "1",  # 1970
+            },
+        },
+        accepted=x402_service.build_payment_requirements(),
+    )
+    with patch("api.routes.scan_x402.is_x402_configured", return_value=True), \
+         patch("api.services.x402_service.WALLET_ADDRESS", WALLET), \
+         patch("api.services.x402_service._facilitator_client", _facilitator_mock(captured)), \
+         patch("api.routes.scan_x402.scan_repo", return_value=FAKE_RESULT):
+        async with _client() as client:
+            resp = await client.post(
+                "/v1/scan/pay",
+                json={"repo_url": "https://github.com/example/repo"},
+                headers={"X-Payment": _enc(expired)},
+            )
+    assert resp.status_code == 402
+    assert "authorization_expired" in resp.json()["message"]
+    assert captured == [], "an expired authorization must not reach the facilitator"
+
+
+def test_facilitator_url_rejects_unallowlisted_origin(monkeypatch):
+    """An attacker-settable facilitator is a settlement oracle they control."""
+    from api.services.x402_service import _resolve_facilitator_url
+
+    monkeypatch.setenv("X402_FACILITATOR_URL", "https://evil.example/x402")
+    assert _resolve_facilitator_url() == "https://api.cdp.coinbase.com/platform/v2/x402"
+
+    monkeypatch.setenv("X402_FACILITATOR_URL", "https://x402.org/facilitator")
+    assert _resolve_facilitator_url() == "https://x402.org/facilitator"
+
+
+def test_price_is_bounded(monkeypatch):
+    """A typo in the price must not quote agents something ruinous or free."""
+    from api.services.x402_service import _resolve_price
+
+    monkeypatch.setenv("X402_PRICE_USD", "1000")
+    assert _resolve_price() == 0.10
+    monkeypatch.setenv("X402_PRICE_USD", "0")
+    assert _resolve_price() == 0.10
+    monkeypatch.setenv("X402_PRICE_USD", "not-a-number")
+    assert _resolve_price() == 0.10
+    monkeypatch.setenv("X402_PRICE_USD", "0.25")
+    assert _resolve_price() == 0.25
+
+
+def test_atomic_amount_has_no_float_drift():
+    """int(0.29 * 1e6) is 289999. round() is what keeps the quote honest."""
+    from api.services.x402_service import build_payment_requirements
+
+    assert build_payment_requirements(0.29).amount == "290000"
+    assert build_payment_requirements(0.10).amount == "100000"
