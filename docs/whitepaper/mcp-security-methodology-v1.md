@@ -219,7 +219,7 @@ We follow a 90-day coordinated disclosure window, modeled on Project Zero.
 | 60–90 | Public-advisory wording; CVE request via MITRE if applicable |
 | 90 | Public release at `compuute.se/security/COMPUUTE-YYYY-NNN`; or earlier if fix is live and reporter agrees |
 
-Advisories are numbered `COMPUUTE-YYYY-NNN`. The first one, **COMPUUTE-2026-001** (trycua/cua npx-argument injection), entered the disclosure window on 2026-05-23.
+Advisories are numbered `COMPUUTE-YYYY-NNN`. No advisory has been published yet; the first draft (2026-05) was withdrawn when dataflow review showed the input was not reachable from MCP.
 
 ---
 

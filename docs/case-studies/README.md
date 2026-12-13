@@ -1,12 +1,12 @@
 # Case studies — Compuute MCP Security
 
-Three anonymized research scans documenting what compuute-scan + manual triage looks like in practice. Findings are factual; vendor identities are withheld until coordinated-disclosure windows close.
+Three research scans (two anonymized) documenting what compuute-scan + manual triage looks like in practice. Findings are factual; vendor identities are withheld until coordinated-disclosure windows close.
 
 | Case | Repository profile | Raw findings | Confirmed | FP rate | Status |
 |------|-------------------|-------------:|----------:|--------:|--------|
 | [01 — Major Cloud Provider](01-major-cloud-provider.md) | Public MCP server from a top-tier US cloud vendor; 226 files, 156 tools | 72 | 17 | 76% | Disclosure 90-day window open |
 | [02 — Open-source MCP foundation](02-open-source-mcp-foundation.md) | Widely-deployed reference-server collection (forks ≈ many) | 138 | 13 | 91% | Remediation landed upstream |
-| [03 — Agent-runtime startup](03-agent-runtime-startup.md) | VC-backed monorepo, 754 files, includes L1-038 example | 698 | 71 | 90% | Pre-disclosure (COMPUUTE-2026-001 drafted) |
+| [03 — Agent-runtime startup](03-agent-runtime-startup.md) | VC-backed monorepo, 754 files, includes L1-038 example | 698 | 71 | 90% | L1-038 draft advisory withdrawn after triage |
 
 ## Why we publish these
 

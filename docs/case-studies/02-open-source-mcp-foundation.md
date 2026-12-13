@@ -1,6 +1,6 @@
 # Case study: Open-source MCP foundation reference servers
 
-> Anonymized. The repository in question is a widely-deployed reference implementation used by thousands of developers as the starting template for their own MCP servers.
+> The repository is [`modelcontextprotocol/servers`](https://github.com/modelcontextprotocol/servers), the reference collection used as the starting template for many MCP servers. It is named here because the same scan is the published FP baseline in [docs/FP-RATES.md](../FP-RATES.md).
 
 ## Context
 
@@ -76,4 +76,4 @@ Initial scan was free (part of methodology validation). Triage and report would 
 
 ---
 
-*Case study prepared by Compuute AB based on a March 2026 batch validation. All counts, ratios, and outcome statements are factual. The repository is anonymized to avoid endorsement implications; identifying details available under NDA for serious procurement evaluations.*
+*Case study prepared by Compuute AB based on a March 2026 batch validation. All counts, ratios, and outcome statements are factual. The repository is named because its counts are the published FP baseline.*

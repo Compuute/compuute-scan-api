@@ -186,7 +186,7 @@ Bundled compuute-scan version is pinned in the Dockerfile (`ARG COMPUUTE_SCAN_RE
 | [docs/FP-RATES.md](docs/FP-RATES.md) | Per-rule false-positive transparency |
 | [docs/scan-self-triage.md](docs/scan-self-triage.md) | What this scanner reports when run against its own code |
 | [docs/whitepaper/](docs/whitepaper/) | MCP Security Methodology v1.0 (Markdown + PDF) |
-| [docs/case-studies/](docs/case-studies/) | Three anonymized research-scan reports from the March–May 2026 batches |
+| [docs/case-studies/](docs/case-studies/) | Three research-scan reports (two anonymized) from the March–May 2026 batches |
 | [docs/advisories/](docs/advisories/) | Public advisories under the `COMPUUTE-YYYY-NNN` numbering |
 | [docs/security/](docs/security/) | Self-pentest reports (90-day cadence) |
 | [docs/audits/](docs/audits/) | The AI Procurement Risk Audit checklist (lead magnet) |
