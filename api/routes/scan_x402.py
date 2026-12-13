@@ -14,6 +14,12 @@ from x402.http.utils import encode_payment_response_header
 
 from api.serializers.scan_serializer import ScanRequest, ScanResponse
 from api.services.scan import ScanError, scan_repo
+from api.services.payment_guard import (
+    REQUIRE_SHARED_STORE,
+    check_validity_window,
+)
+from api.services.payment_guard import claim as claim_payment
+from api.services.payment_guard import release as release_payment
 from api.services.x402_service import (
     PRICE_PER_SCAN_USD,
     create_payment_required_response,
@@ -102,11 +108,32 @@ async def scan_with_x402(
             },
         )
 
+    # The replay guard is in-process. If the deployment has been told that a
+    # cross-replica store is mandatory, refuse paid traffic rather than serve
+    # it with a protection that only holds on one instance.
+    if REQUIRE_SHARED_STORE:
+        logger.error("x402_replay_store_unavailable")
+        return JSONResponse(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            content={
+                "code": "x402_replay_store_unavailable",
+                "message": "Paid scans are disabled: no shared replay store is configured.",
+            },
+        )
+
     # Decode the base64 PaymentPayload from the header (fail-closed).
     payment = decode_payment_header(x_payment)
     if payment is None:
         return _payment_required(
             {"code": "x402_malformed_payment", "message": "X-Payment header is not a valid x402 v2 payload."}
+        )
+
+    # Enforce the authorization's own validity window before spending a
+    # facilitator round-trip on it.
+    window_reason = check_validity_window(payment)
+    if window_reason is not None:
+        return _payment_required(
+            {"code": "x402_invalid_payment", "message": f"Payment authorization rejected ({window_reason})."}
         )
 
     # Verify against OUR requirements via the facilitator.
@@ -120,24 +147,58 @@ async def scan_with_x402(
             }
         )
 
-    # Run the scan.
+    # Claim the payment before anything is settled or served. A verified
+    # payload is a bearer credential: without an atomic claim the same header
+    # replays into unlimited scans, and the facilitator will not stop it —
+    # `verify` answers whether the signature is good, not whether we already
+    # honoured it.
+    claimed, payment_key = await claim_payment(payment)
+    if not claimed:
+        return _payment_required(
+            {
+                "code": "x402_payment_replayed",
+                "message": "This payment has already been used. Sign a new one.",
+            }
+        )
+
+    # Settle BEFORE the resource is produced. Settling after the scan — or
+    # treating settlement failure as non-fatal — is the revert-grant pattern:
+    # the work is delivered, the money never moves, and nothing in the logs
+    # says so. On an irreversible rail there is no chargeback behind it.
+    settlement = await settle_payment(payment)
+    if settlement is None or not settlement.success:
+        await release_payment(payment_key)
+        reason = "transport_error" if settlement is None else (settlement.error_reason or "rejected")
+        logger.warning("scan_x402_settlement_failed", reason=reason, payer=verification.payer)
+        return _payment_required(
+            {
+                "code": "x402_settlement_failed",
+                "message": f"Payment did not settle ({reason}). Nothing was charged for this request.",
+            }
+        )
+
+    # Paid and settled. From here the payer is owed an answer: a scan failure
+    # is returned with the settlement receipt rather than silently swallowing
+    # a payment that has already moved on-chain.
+    headers = {"X-Payment-Protocol": "x402"}
+    receipt = encode_payment_response_header(settlement)
+    headers["PAYMENT-RESPONSE"] = receipt
+    headers["X-PAYMENT-RESPONSE"] = receipt  # v1-style alias some clients read
+
     try:
         result = scan_repo(payload.repo_url)
     except ScanError as e:
-        logger.warning("scan_x402_failed", code=e.code, repo=payload.repo_url)
+        logger.warning(
+            "scan_x402_failed_after_settlement",
+            code=e.code,
+            repo=payload.repo_url,
+            transaction=settlement.transaction,
+        )
         return JSONResponse(
             status_code=e.http_status,
             content={"code": e.code, "message": e.message},
+            headers=headers,
         )
-
-    # Settle. Failure after successful verify is logged, not fatal to the scan.
-    settlement = await settle_payment(payment)
-
-    headers = {"X-Payment-Protocol": "x402"}
-    if settlement is not None:
-        receipt = encode_payment_response_header(settlement)
-        headers["PAYMENT-RESPONSE"] = receipt
-        headers["X-PAYMENT-RESPONSE"] = receipt  # v1-style alias some clients read
 
     logger.info(
         "scan_x402_complete",
@@ -146,5 +207,6 @@ async def scan_with_x402(
         critical=result["summary"]["critical"],
         high=result["summary"]["high"],
         payer=verification.payer,
+        transaction=settlement.transaction,
     )
     return JSONResponse(status_code=200, content=result, headers=headers)
