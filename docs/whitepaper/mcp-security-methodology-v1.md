@@ -219,7 +219,7 @@ We follow a 90-day coordinated disclosure window, modeled on Project Zero.
 | 60–90 | Public-advisory wording; CVE request via MITRE if applicable |
 | 90 | Public release at `compuute.se/security/COMPUUTE-YYYY-NNN`; or earlier if fix is live and reporter agrees |
 
-Advisories are numbered `COMPUUTE-YYYY-NNN`. The first one, **COMPUUTE-2026-001** (trycua/cua npx-argument injection), entered the disclosure window on 2026-05-23.
+Advisories are numbered `COMPUUTE-YYYY-NNN`. No advisory has been published yet; the first draft (2026-05) was withdrawn when dataflow review showed the input was not reachable from MCP.
 
 ---
 
@@ -232,7 +232,7 @@ We are not Snyk. We are not Aikido. We are not Socket. We do not compete on:
 - Mature SBOM tooling (Snyk: enterprise SBOM with attestation; us: CycloneDX 1.5 via cyclonedx-bom)
 - Enterprise procurement support (Snyk: SOC 2 Type II, ISO 27001; us: working toward Type I)
 
-We compete on **MCP-specific rule depth** and **threat-intel response cadence**. The first one was demonstrated with L1-038 (rule added within one week of the Ox Security publication). The second is the audit pipeline at compuute.se/audit.
+We compete on **MCP-specific rule depth** and **threat-intel response cadence**. The first one was demonstrated with L1-038 (rule shipped 2026-05-22, about five weeks after the Ox Security publication on 2026-04-15). The second is the audit pipeline at compuute.se/audit.
 
 ---
 

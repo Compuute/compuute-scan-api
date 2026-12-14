@@ -20,9 +20,9 @@
 
 ## Body (paste exactly)
 
-In May 2026 I ran a static scan across 19 publicly-available MCP (Model Context Protocol) servers from production vendors — Microsoft Azure DevOps MCP, Cloudflare MCP, the modelcontextprotocol/servers reference repo, several VC-backed agent-runtimes, etc. The scanner produced 3,486 raw findings. After manual triage, about 350 were confirmed exploitable under the Ox Security threat model. Roughly 90% of raw output is false positives — explicitly published per-rule on the project README.
+In May 2026 I ran a static scan across 19 publicly-available MCP (Model Context Protocol) servers from production vendors — including a top-tier cloud provider, the official MCP reference-server collection and several VC-backed agent runtimes. The scanner produced 3,486 raw findings. After manual triage, about 350 were confirmed exploitable under the Ox Security threat model. Roughly 90% of raw output is false positives — explicitly published per-rule on the project README.
 
-The scanner itself is open-source MIT and built on Node.js built-ins only (zero deps). It runs `npx compuute-scan ./your-mcp-server` and produces a JSON or Markdown report. 37 rules across TS/JS, Python, Go, Rust, C#, Java, Kotlin — every language with an official MCP SDK.
+The scanner itself is open-source MIT and built on Node.js built-ins only (zero deps). It runs `node compuute-scan.js ./your-mcp-server` (npm package not yet published) and produces a JSON or Markdown report. 37 rules across TS/JS, Python, Go, Rust, C#, Java, Kotlin — every language with an official MCP SDK.
 
 What I think is interesting and probably wrong:
 
@@ -52,7 +52,7 @@ If you're skimming the thread for the methodology:
 
 - 90% raw FP rate baseline: anchored on the modelcontextprotocol/servers reference repo, March 2026 (138 raw → 13 confirmed). Per-rule rates in `docs/FP-RATES.md`.
 - Threat model: STRIDE adapted for MCP. Five adversaries (tool-description injection, argument injection, supply-chain, network, resource exhaustion). Documented in the whitepaper at `docs/whitepaper/`.
-- L1-038 timing: Ox Security published the npx-argument-injection vector early May. compuute-scan v0.6.1 shipped L1-038 within seven days. Real finding surfaced in the next batch run (`docs/advisories/COMPUUTE-2026-001.md`, currently pre-disclosure).
+- L1-038 timing: Ox Security published the npx-argument-injection vector on 2026-04-15. compuute-scan v0.6.1 shipped L1-038 on 2026-05-22. Its first production hits were all ruled out by manual triage.
 
 If you want to skip the open-source CLI and just see the API:
 

@@ -98,7 +98,7 @@ Response (truncated):
 
 | Tier | Audience | Price |
 |------|----------|-------|
-| Open Source CLI | Indie devs, agent builders | $0 — `npx compuute-scan ./repo` |
+| Open Source CLI | Indie devs, agent builders | $0 — run from source (npm package not yet published) |
 | Hosted API (free) | Agent operators evaluating MCP servers | $0 — `POST /v1/scan`, rate-limited |
 | Hosted API (x402) | Autonomous agents in Agent.market ecosystem | $0.10 USDC/scan — `POST /v1/scan/pay` |
 | MCP Security Audit | Enterprises shipping MCP to production | $5K–$30K SoW |
@@ -186,8 +186,7 @@ Bundled compuute-scan version is pinned in the Dockerfile (`ARG COMPUUTE_SCAN_RE
 | [docs/FP-RATES.md](docs/FP-RATES.md) | Per-rule false-positive transparency |
 | [docs/scan-self-triage.md](docs/scan-self-triage.md) | What this scanner reports when run against its own code |
 | [docs/whitepaper/](docs/whitepaper/) | MCP Security Methodology v1.0 (Markdown + PDF) |
-| [docs/case-studies/](docs/case-studies/) | Three anonymized engagement reports from the May 2026 batch |
-| [docs/advisories/](docs/advisories/) | Public advisories under the `COMPUUTE-YYYY-NNN` numbering |
+| [docs/case-studies/](docs/case-studies/) | Three research-scan reports (two anonymized) from the March–May 2026 batches |
 | [docs/security/](docs/security/) | Self-pentest reports (90-day cadence) |
 | [docs/audits/](docs/audits/) | The AI Procurement Risk Audit checklist (lead magnet) |
 | [docs/compliance/](docs/compliance/) | SOC 2 Type I readiness statement, TSC control mapping |

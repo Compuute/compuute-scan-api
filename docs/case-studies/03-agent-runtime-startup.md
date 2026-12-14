@@ -32,13 +32,13 @@ The newly-published rule fired three times in this codebase. Per the published [
 
 | Hit | Location | Verdict |
 |----:|:---------|:--------|
-| 1 | `libs/cuabot/src/client.ts:234` — `spawn('npx', spawnArgs, …)` where `spawnArgs` includes a value derived from an external setter call | **Confirmed exploitable** under the Ox threat model. Filed with vendor as pre-disclosure draft (see `COMPUUTE-2026-001`). |
+| 1 | `libs/cuabot/src/client.ts:234` — `spawn('npx', spawnArgs, …)` where `spawnArgs` includes a value derived from an external setter call | **Not exploitable under the Ox threat model.** Dataflow review traced `currentSessionName` to `process.argv` of the local CLI (`--name`/`-n`), not to MCP input. Whoever controls it already runs code on the host, so no privilege boundary is crossed. Hardening note only: put the value after `--` and drop `shell: true` on Windows. |
 | 2 | `scripts/docs-generators/generate-versioned-docs.ts:434` — `spawnSync('npx', ['tsx', tsGenScript, `--sdk=${config.name}`])` | Build-time pattern match. The `config.name` value resolves to internal constants; not attacker-reachable in the threat model. **False positive at runtime, true positive at the syntactic level.** |
 | 3 | `scripts/docs-generators/runner.ts:177` — `spawnSync('npx', ['tsx', generatorPath, ...args])` | Same class as #2. Build-time scripting, not runtime surface. **False positive at runtime.** |
 
-This 1-of-3 ratio is the case study we use when illustrating the difference between **pattern detection** (what the scanner does) and **exploitability assertion** (what manual triage does). All three findings are correct as pattern matches; only one is exploitable under the actual threat model.
+This 0-of-3 result is the case study we use when illustrating the difference between **pattern detection** (what the scanner does) and **exploitability assertion** (what manual triage does). All three findings are correct as pattern matches; none is exploitable under the actual threat model, and the one that looked closest needed a full dataflow trace to rule out.
 
-The full triage and disclosure plan is documented in [`docs/advisories/COMPUUTE-2026-001.md`](../advisories/COMPUUTE-2026-001.md).
+A draft advisory for hit 1 was withdrawn after the dataflow review above showed the input is not reachable from MCP.
 
 ## Triage process
 
@@ -53,18 +53,16 @@ The high test-surface contribution (167) is unusual; most production MCP servers
 
 ## Outcome
 
-- L1-038 finding sent as pre-disclosure on 2026-05-23 (90-day clock running).
-- Bulk findings batch filed with the vendor's security contact the same week.
-- Vendor responded constructively within 5 business days; remediation plan in motion.
-- Coordinated public advisory expected August 2026.
+- The L1-038 hit was reclassified as not exploitable after dataflow review, and the draft advisory was withdrawn.
+- The vendor's published reporting channel is GitHub private vulnerability reporting.
 
 ## What buyers should take away
 
-- The L1-038 triage (1 real / 2 syntactic) is **why we don't sell scanner output as "vulnerabilities" — we sell scanner output plus triage as "audits."**
+- The L1-038 triage (0 exploitable / 3 pattern matches) is **why we don't sell scanner output as "vulnerabilities" — we sell scanner output plus triage as "audits."**
 - A 698-finding raw count in a 754-file repo would be terrifying without the triage process. The 71 confirmed findings are tractable to address; the 627 noise is what we filter out for the customer.
-- This is also the case study that demonstrates our **threat-intel response cadence**: Ox published the npx-injection vector in early May 2026; compuute-scan v0.6.1 shipped L1-038 within seven days; the rule then surfaced a real finding in the very next batch.
+- This is also the case study that demonstrates our **threat-intel response cadence**: Ox published the npx-injection vector on 2026-04-15; compuute-scan v0.6.1 shipped L1-038 on 2026-05-22; its first production hits were all ruled out by triage, which is the point of the triage step.
 
-## How this engagement was priced
+## Pricing for comparable work
 
 The scan and triage above ran at zero cost as part of the batch validation. A vendor commissioning this depth of work on a comparable monorepo (~750 files, multiple language ecosystems) should expect $10,000–$15,000 — see [the audit pricing](https://compuute.se/pricing).
 

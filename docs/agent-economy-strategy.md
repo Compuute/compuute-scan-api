@@ -10,14 +10,14 @@ How Compuute navigates the agent-to-agent commerce shift, what we deliberately d
 
 | Source | Datapoint | Date |
 |--------|-----------|------|
-| Coinbase Agent.market launch | 69,000 active agents · 165M txns · ~$50M cumulative volume on x402 | April 2026 |
+| [Base, via crypto.news](https://crypto.news/coinbases-x402-has-processed-over-100-million-transactions-on-base/) | ~165M settled x402 txns, 480,000+ agents. [TRM Labs](https://www.trmlabs.com/trm-tech-blog/whos-actually-paying-measuring-ai-agent-payments-onchain): most volume is not agentic; agent-moved volume ~USD 5–11K/month | 2026 |
 | a16z Big Ideas 2026 | Power shifts from sellers to buyer-agents; KYA (Know Your Agent) is the critical missing primitive | Jan 2026 |
 | a16z 2026 podcast | *"Counterparty AIs negotiate within parameters and flag asymmetries for human review"* — high-value deals still human-ratified | 2026 |
 | Google Universal Commerce Protocol (UCP) | Open standard for agent–retail interoperability | Jan 2026 |
 | Enterprise Agentic AI Landscape 2026 | Buyer-agents evaluate vendors via 11 signal types | April 2026 |
 | McKinsey 2026 | 42% of enterprises rank AI workflow optimization as top priority | 2026 |
 | State of FinOps 2026 | 98% of FinOps teams manage AI spend | 2026 |
-| Gartner 2026 Hype Cycle | Boutiques win by *"bundling governance audits with domain expertise"* | 2026 |
+| Working thesis (analyst citation unverified) | Boutiques win by bundling governance audits with domain expertise | 2026 |
 
 ## 2. The 11 signals buyer-agents evaluate
 
@@ -63,7 +63,7 @@ Different tiers have different agent-purchasability today. We build for both, wi
 ### Track B — Audit tier ($5K–$30K per engagement)
 
 - **Buyer-agent buying autonomously**: NOT today. Per a16z, counterparty AIs negotiate within parameters but flag asymmetries to humans. KYA infrastructure isn't mature enough. Humans still ratify high-value engagements.
-- **Why we still build for it**: McKinsey 42% + State of FinOps 98% show enterprise demand exists. Gartner recommends boutiques bundle governance + domain expertise — exactly our shape.
+- **Why we still build for it**: McKinsey 42% + State of FinOps 98% show enterprise demand exists. Our working thesis is that boutiques win by bundling governance + domain expertise — exactly our shape.
 - **What we need is trust signals 8–11**, not more product.
 - **Concrete moves**: Issue #27 (pricing), Issue #28 (case studies), Issue #32 (SOC 2 readiness).
 - **30-day KPI**: ≥5 booked discovery calls + ≥1 paid LOI or signed audit.
